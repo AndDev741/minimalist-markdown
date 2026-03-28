@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface Heading {
   level: number;
@@ -14,15 +14,6 @@ interface Props {
 export function TableOfContents({ content, scrollContainer }: Props) {
   const [activeId, setActiveId] = useState<string>("");
   const [hovered, setHovered] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
-
-  // Reset scroll position when content changes
-  useEffect(() => {
-    if (navRef.current) {
-      navRef.current.parentElement?.scrollTo(0, 0);
-    }
-    setActiveId("");
-  }, [content]);
 
   const headings = useMemo(() => {
     const result: Heading[] = [];
@@ -31,7 +22,6 @@ export function TableOfContents({ content, scrollContainer }: Props) {
     let inCodeBlock = false;
 
     for (const line of lines) {
-      // Track fenced code blocks
       if (line.trimStart().startsWith("```")) {
         inCodeBlock = !inCodeBlock;
         continue;
@@ -88,9 +78,15 @@ export function TableOfContents({ content, scrollContainer }: Props) {
     return () => scrollContainer.removeEventListener("scroll", onScroll);
   }, [scrollContainer, headings]);
 
+  // Reset active heading on content change
+  useEffect(() => {
+    setActiveId("");
+  }, [content]);
+
   if (headings.length === 0) return null;
 
   const minLevel = Math.min(...headings.map((h) => h.level));
+  const lineWidths = [28, 22, 18, 14, 10, 8];
 
   function handleClick(id: string) {
     if (!scrollContainer) return;
@@ -100,33 +96,28 @@ export function TableOfContents({ content, scrollContainer }: Props) {
     }
   }
 
-  // Line widths: H1 = widest, H6 = narrowest
-  const lineWidths = [28, 22, 18, 14, 10, 8];
-
   return (
-    <nav
-      ref={navRef}
-      className="toc-nav relative"
+    <div
+      className="h-full relative"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Collapsed: just lines */}
+      {/* Collapsed: lines — own scroll, no scrollbar visible */}
       <div
-        className={`transition-opacity duration-200 ${hovered ? "opacity-0 pointer-events-none absolute inset-0" : "opacity-100"}`}
+        className="absolute inset-0 overflow-hidden transition-opacity duration-200"
+        style={{ opacity: hovered ? 0 : 1, pointerEvents: hovered ? "none" : "auto" }}
       >
         <div className="flex flex-col items-end gap-[5px] pr-1 pt-2">
           {headings.map((heading, i) => (
             <button
               key={`line-${heading.id}-${i}`}
               onClick={() => handleClick(heading.id)}
-              className="block rounded-full transition-colors"
+              className="block rounded-full transition-colors shrink-0"
               style={{
                 width: `${lineWidths[heading.level - 1] || 8}px`,
                 height: "2px",
                 backgroundColor:
-                  activeId === heading.id
-                    ? "var(--accent)"
-                    : "var(--text-muted)",
+                  activeId === heading.id ? "var(--accent)" : "var(--text-muted)",
                 opacity: activeId === heading.id ? 1 : 0.3,
               }}
             />
@@ -134,9 +125,10 @@ export function TableOfContents({ content, scrollContainer }: Props) {
         </div>
       </div>
 
-      {/* Expanded: full text on hover */}
+      {/* Expanded: full headings — own independent scroll */}
       <div
-        className={`transition-opacity duration-200 ${hovered ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0"}`}
+        className="absolute inset-0 overflow-y-auto transition-opacity duration-200"
+        style={{ opacity: hovered ? 1 : 0, pointerEvents: hovered ? "auto" : "none" }}
       >
         <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] mb-2 px-2 font-semibold">
           On this page
@@ -164,6 +156,6 @@ export function TableOfContents({ content, scrollContainer }: Props) {
           })}
         </div>
       </div>
-    </nav>
+    </div>
   );
 }
