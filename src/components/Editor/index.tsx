@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
@@ -20,6 +20,9 @@ export function Editor() {
   const theme = useSettingsStore((s) => s.settings.theme);
   const editorWidth = useSettingsStore((s) => s.settings.editor_width);
   const [mode, setMode] = useState<"preview" | "edit">("preview");
+  const editorPaneRef = useRef<HTMLDivElement>(null);
+  const previewPaneRef = useRef<HTMLDivElement>(null);
+  const scrollingRef = useRef<"editor" | "preview" | null>(null);
 
   useAutoSave();
 
@@ -31,6 +34,22 @@ export function Editor() {
   useEffect(() => {
     setMode("preview");
   }, [activeFilePath]);
+
+  const handleScroll = useCallback((source: "editor" | "preview") => {
+    if (scrollingRef.current && scrollingRef.current !== source) return;
+    scrollingRef.current = source;
+
+    const sourceEl = source === "editor" ? editorPaneRef.current : previewPaneRef.current;
+    const targetEl = source === "editor" ? previewPaneRef.current : editorPaneRef.current;
+    if (!sourceEl || !targetEl) return;
+
+    const scrollPercent = sourceEl.scrollTop / (sourceEl.scrollHeight - sourceEl.clientHeight || 1);
+    targetEl.scrollTop = scrollPercent * (targetEl.scrollHeight - targetEl.clientHeight);
+
+    requestAnimationFrame(() => {
+      scrollingRef.current = null;
+    });
+  }, []);
 
   const onChange = useCallback(
     (value: string) => {
@@ -166,7 +185,11 @@ export function Editor() {
       ) : (
         <div className="flex gap-0 flex-1 min-h-0">
           {/* Editor pane */}
-          <div className="flex-1 overflow-auto border-r border-[var(--border-color)]">
+          <div
+            ref={editorPaneRef}
+            className="flex-1 overflow-auto border-r border-[var(--border-color)]"
+            onScroll={() => handleScroll("editor")}
+          >
             <div className="p-4">
               <CodeMirror
                 value={activeFileContent}
@@ -192,7 +215,11 @@ export function Editor() {
           </div>
 
           {/* Live preview pane */}
-          <div className="flex-1 overflow-auto">
+          <div
+            ref={previewPaneRef}
+            className="flex-1 overflow-auto"
+            onScroll={() => handleScroll("preview")}
+          >
             <div className="p-6">
               <MarkdownPreview
                 content={activeFileContent}
