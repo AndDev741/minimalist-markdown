@@ -181,6 +181,7 @@ export function Editor() {
           value={activeFileContent}
           onChange={onChange}
           extensions={extensions}
+          theme={theme === "dark" ? "dark" : "light"}
           basicSetup={{
             lineNumbers: false,
             foldGutter: false,
