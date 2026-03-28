@@ -192,7 +192,7 @@ export function Editor() {
             </div>
           </div>
           {/* Table of Contents */}
-          <div className="w-56 shrink-0 overflow-y-auto border-l border-[var(--border-color)] py-4 px-2 hidden lg:block">
+          <div className="shrink-0 overflow-y-auto py-4 px-1 hidden lg:block hover:w-56 w-12 transition-all duration-200 group">
             <TableOfContents
               content={activeFileContent}
               scrollContainer={previewScrollEl}

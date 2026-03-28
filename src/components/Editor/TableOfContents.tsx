@@ -13,18 +13,26 @@ interface Props {
 
 export function TableOfContents({ content, scrollContainer }: Props) {
   const [activeId, setActiveId] = useState<string>("");
+  const [hovered, setHovered] = useState(false);
 
   const headings = useMemo(() => {
     const result: Heading[] = [];
     const lines = content.split("\n");
     const counts = new Map<string, number>();
+    let inCodeBlock = false;
 
     for (const line of lines) {
+      // Track fenced code blocks
+      if (line.trimStart().startsWith("```")) {
+        inCodeBlock = !inCodeBlock;
+        continue;
+      }
+      if (inCodeBlock) continue;
+
       const match = line.match(/^(#{1,6})\s+(.+)$/);
       if (match) {
         const level = match[1].length;
         const text = match[2].replace(/[*_`~\[\]]/g, "").trim();
-        // Create a slug from the text
         let slug = text
           .toLowerCase()
           .replace(/[^\w\s-]/g, "")
@@ -32,7 +40,6 @@ export function TableOfContents({ content, scrollContainer }: Props) {
           .replace(/-+/g, "-")
           .trim();
 
-        // Handle duplicate slugs
         const count = counts.get(slug) || 0;
         counts.set(slug, count + 1);
         if (count > 0) slug = `${slug}-${count}`;
@@ -56,7 +63,6 @@ export function TableOfContents({ content, scrollContainer }: Props) {
       for (const el of headingEls) {
         const rect = el.getBoundingClientRect();
         const containerRect = scrollContainer!.getBoundingClientRect();
-        // Heading is at or above the top quarter of the container
         if (rect.top <= containerRect.top + containerRect.height * 0.25) {
           currentId = el.id;
         } else {
@@ -68,7 +74,6 @@ export function TableOfContents({ content, scrollContainer }: Props) {
     }
 
     scrollContainer.addEventListener("scroll", onScroll, { passive: true });
-    // Initial check
     onScroll();
 
     return () => scrollContainer.removeEventListener("scroll", onScroll);
@@ -86,32 +91,68 @@ export function TableOfContents({ content, scrollContainer }: Props) {
     }
   }
 
-  return (
-    <nav className="toc-nav">
-      <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] mb-2 px-2 font-semibold">
-        On this page
-      </div>
-      <div className="space-y-0.5">
-        {headings.map((heading, i) => {
-          const indent = (heading.level - minLevel) * 12;
-          const isActive = activeId === heading.id;
+  // Line widths: H1 = widest, H6 = narrowest
+  const lineWidths = [28, 22, 18, 14, 10, 8];
 
-          return (
+  return (
+    <nav
+      className="toc-nav relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      {/* Collapsed: just lines */}
+      <div
+        className={`transition-opacity duration-200 ${hovered ? "opacity-0 pointer-events-none absolute inset-0" : "opacity-100"}`}
+      >
+        <div className="flex flex-col items-end gap-[5px] pr-1 pt-2">
+          {headings.map((heading, i) => (
             <button
-              key={`${heading.id}-${i}`}
+              key={`line-${heading.id}-${i}`}
               onClick={() => handleClick(heading.id)}
-              className={`block w-full text-left text-xs py-1 px-2 rounded transition-colors truncate ${
-                isActive
-                  ? "text-[var(--accent)] bg-[var(--bg-active)] font-medium"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
-              }`}
-              style={{ paddingLeft: `${indent + 8}px` }}
-              title={heading.text}
-            >
-              {heading.text}
-            </button>
-          );
-        })}
+              className="block rounded-full transition-colors"
+              style={{
+                width: `${lineWidths[heading.level - 1] || 8}px`,
+                height: "2px",
+                backgroundColor:
+                  activeId === heading.id
+                    ? "var(--accent)"
+                    : "var(--text-muted)",
+                opacity: activeId === heading.id ? 1 : 0.3,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Expanded: full text on hover */}
+      <div
+        className={`transition-opacity duration-200 ${hovered ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0"}`}
+      >
+        <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] mb-2 px-2 font-semibold">
+          On this page
+        </div>
+        <div className="space-y-0.5">
+          {headings.map((heading, i) => {
+            const indent = (heading.level - minLevel) * 12;
+            const isActive = activeId === heading.id;
+
+            return (
+              <button
+                key={`text-${heading.id}-${i}`}
+                onClick={() => handleClick(heading.id)}
+                className={`block w-full text-left text-xs py-1 px-2 rounded transition-colors truncate ${
+                  isActive
+                    ? "text-[var(--accent)] bg-[var(--bg-active)] font-medium"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                }`}
+                style={{ paddingLeft: `${indent + 8}px` }}
+                title={heading.text}
+              >
+                {heading.text}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );
