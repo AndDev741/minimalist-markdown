@@ -55,6 +55,34 @@ function createMarkdownRenderer(): MarkdownIt {
     return self.renderToken(tokens, idx, options);
   };
 
+  // Add IDs to headings for TOC linking
+  const slugCounts = new Map<string, number>();
+  renderer.renderer.rules.heading_open = (tokens, idx, options, _env, self) => {
+    const content = tokens[idx + 1]?.children
+      ?.map((t) => t.content)
+      .join("") || "";
+    let slug = content
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .trim();
+
+    const count = slugCounts.get(slug) || 0;
+    slugCounts.set(slug, count + 1);
+    if (count > 0) slug = `${slug}-${count}`;
+
+    tokens[idx].attrSet("id", slug);
+    return self.renderToken(tokens, idx, options);
+  };
+
+  // Reset slug counts on each render (via a wrapper)
+  const originalRender = renderer.render.bind(renderer);
+  renderer.render = (src: string, env?: unknown) => {
+    slugCounts.clear();
+    return originalRender(src, env);
+  };
+
   return renderer;
 }
 

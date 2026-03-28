@@ -11,6 +11,7 @@ import { EDITOR_WIDTHS } from "../../types";
 import { useAutoSave } from "./useAutoSave";
 import { mermaidPlugin, updateMermaidTheme } from "./MermaidWidget";
 import { MarkdownPreview } from "./MarkdownPreview";
+import { TableOfContents } from "./TableOfContents";
 
 export function Editor() {
   const activeFileContent = useFileStore((s) => s.activeFileContent);
@@ -22,7 +23,9 @@ export function Editor() {
   const [mode, setMode] = useState<"preview" | "edit">("preview");
   const editorPaneRef = useRef<HTMLDivElement>(null);
   const previewPaneRef = useRef<HTMLDivElement>(null);
+  const previewScrollRef = useRef<HTMLDivElement>(null);
   const hoveredPaneRef = useRef<"editor" | "preview" | null>(null);
+  const [previewScrollEl, setPreviewScrollEl] = useState<HTMLElement | null>(null);
 
   useAutoSave();
 
@@ -175,11 +178,26 @@ export function Editor() {
 
       {/* Content area */}
       {mode === "preview" ? (
-        <div className="mx-auto" style={{ maxWidth: EDITOR_WIDTHS[editorWidth] || EDITOR_WIDTHS.medium }}>
-          <MarkdownPreview
-            content={activeFileContent}
-            onEdit={() => setMode("edit")}
-          />
+        <div className="flex flex-1 min-h-0">
+          {/* Preview content */}
+          <div
+            ref={(el) => { previewScrollRef.current = el; setPreviewScrollEl(el); }}
+            className="flex-1 overflow-auto"
+          >
+            <div className="mx-auto px-4" style={{ maxWidth: EDITOR_WIDTHS[editorWidth] || EDITOR_WIDTHS.medium }}>
+              <MarkdownPreview
+                content={activeFileContent}
+                onEdit={() => setMode("edit")}
+              />
+            </div>
+          </div>
+          {/* Table of Contents */}
+          <div className="w-56 shrink-0 overflow-y-auto border-l border-[var(--border-color)] py-4 px-2 hidden lg:block">
+            <TableOfContents
+              content={activeFileContent}
+              scrollContainer={previewScrollEl}
+            />
+          </div>
         </div>
       ) : (
         <div className="flex gap-0 flex-1 min-h-0">

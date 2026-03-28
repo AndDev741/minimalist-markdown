@@ -94,9 +94,9 @@ function App() {
       )}
 
       <main className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 flex flex-col overflow-hidden">
           {activeFilePath ? (
-            <div className="h-full flex flex-col py-6 px-8">
+            <div className="h-full flex flex-col pt-6 px-8">
               <div className="text-xs text-[var(--text-muted)] mb-2 flex items-center gap-2 shrink-0">
                 <span>{activeFilePath.split("/").pop()}</span>
                 {isDirty && <span className="w-2 h-2 rounded-full bg-[var(--accent)]" title="Unsaved changes" />}
