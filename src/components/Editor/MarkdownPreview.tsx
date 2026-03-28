@@ -9,7 +9,7 @@ function createMarkdownRenderer(): MarkdownIt {
     html: true,
     linkify: true,
     typographer: true,
-    breaks: false,
+    breaks: true,
     highlight(str: string, lang: string): string {
       // Skip mermaid — handled separately
       if (lang === "mermaid") return "";
