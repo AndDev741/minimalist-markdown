@@ -1,6 +1,6 @@
 mod commands;
 
-use commands::settings;
+use commands::{files, settings};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -11,6 +11,13 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             settings::load_settings,
             settings::save_settings,
+            files::scan_directory,
+            files::read_file,
+            files::write_file,
+            files::create_file,
+            files::delete_file,
+            files::create_directory,
+            files::rename_entry,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
