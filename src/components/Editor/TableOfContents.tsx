@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 interface Heading {
   level: number;
@@ -14,6 +14,15 @@ interface Props {
 export function TableOfContents({ content, scrollContainer }: Props) {
   const [activeId, setActiveId] = useState<string>("");
   const [hovered, setHovered] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  // Reset scroll position when content changes
+  useEffect(() => {
+    if (navRef.current) {
+      navRef.current.parentElement?.scrollTo(0, 0);
+    }
+    setActiveId("");
+  }, [content]);
 
   const headings = useMemo(() => {
     const result: Heading[] = [];
@@ -96,6 +105,7 @@ export function TableOfContents({ content, scrollContainer }: Props) {
 
   return (
     <nav
+      ref={navRef}
       className="toc-nav relative"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
