@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { FolderOpen, FilePlus, FolderPlus } from "lucide-react";
+import { FolderOpen, FilePlus, FolderPlus, Settings } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useFileStore } from "../../stores/fileStore";
 import { useSettingsStore } from "../../stores/settingsStore";
@@ -7,6 +7,7 @@ import { createFile, createDirectory, deleteFile, renameEntry } from "../../lib/
 import { FileTree } from "./FileTree";
 import { ContextMenu } from "./ContextMenu";
 import { ThemeToggle } from "../ThemeToggle";
+import { SettingsDialog } from "../Settings";
 import type { FileEntry } from "../../types";
 
 export function Sidebar() {
@@ -17,6 +18,8 @@ export function Sidebar() {
   const loadLibrary = useFileStore((s) => s.loadLibrary);
   const settings = useSettingsStore((s) => s.settings);
   const updateSettings = useSettingsStore((s) => s.update);
+
+  const [showSettings, setShowSettings] = useState(false);
 
   const [contextMenu, setContextMenu] = useState<{
     x: number;
@@ -161,6 +164,11 @@ export function Sidebar() {
           Open Folder...
         </button>
         <ThemeToggle />
+        <button onClick={() => setShowSettings(true)}
+          className="flex w-full items-center gap-2 px-2 py-1.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors text-xs">
+          <Settings size={14} />
+          Settings
+        </button>
       </div>
 
       {contextMenu && (
@@ -175,6 +183,7 @@ export function Sidebar() {
           onDelete={handleDelete}
         />
       )}
+      {showSettings && <SettingsDialog onClose={() => setShowSettings(false)} />}
     </>
   );
 }
