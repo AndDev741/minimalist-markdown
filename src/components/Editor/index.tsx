@@ -22,7 +22,7 @@ export function Editor() {
   const [mode, setMode] = useState<"preview" | "edit">("preview");
   const editorPaneRef = useRef<HTMLDivElement>(null);
   const previewPaneRef = useRef<HTMLDivElement>(null);
-  const scrollingRef = useRef<"editor" | "preview" | null>(null);
+  const hoveredPaneRef = useRef<"editor" | "preview" | null>(null);
 
   useAutoSave();
 
@@ -36,19 +36,18 @@ export function Editor() {
   }, [activeFilePath]);
 
   const handleScroll = useCallback((source: "editor" | "preview") => {
-    if (scrollingRef.current && scrollingRef.current !== source) return;
-    scrollingRef.current = source;
+    // Only sync from the pane the user is actually hovering over
+    if (hoveredPaneRef.current !== source) return;
 
     const sourceEl = source === "editor" ? editorPaneRef.current : previewPaneRef.current;
     const targetEl = source === "editor" ? previewPaneRef.current : editorPaneRef.current;
     if (!sourceEl || !targetEl) return;
 
-    const scrollPercent = sourceEl.scrollTop / (sourceEl.scrollHeight - sourceEl.clientHeight || 1);
-    targetEl.scrollTop = scrollPercent * (targetEl.scrollHeight - targetEl.clientHeight);
+    const maxScroll = sourceEl.scrollHeight - sourceEl.clientHeight;
+    if (maxScroll <= 0) return;
 
-    requestAnimationFrame(() => {
-      scrollingRef.current = null;
-    });
+    const scrollPercent = sourceEl.scrollTop / maxScroll;
+    targetEl.scrollTop = scrollPercent * (targetEl.scrollHeight - targetEl.clientHeight);
   }, []);
 
   const onChange = useCallback(
@@ -189,6 +188,7 @@ export function Editor() {
             ref={editorPaneRef}
             className="flex-1 overflow-auto border-r border-[var(--border-color)]"
             onScroll={() => handleScroll("editor")}
+            onMouseEnter={() => { hoveredPaneRef.current = "editor"; }}
           >
             <div className="p-4">
               <CodeMirror
@@ -219,6 +219,7 @@ export function Editor() {
             ref={previewPaneRef}
             className="flex-1 overflow-auto"
             onScroll={() => handleScroll("preview")}
+            onMouseEnter={() => { hoveredPaneRef.current = "preview"; }}
           >
             <div className="p-6">
               <MarkdownPreview
