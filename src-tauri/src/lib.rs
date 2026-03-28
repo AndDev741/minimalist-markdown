@@ -1,6 +1,6 @@
 mod commands;
 
-use commands::{files, settings};
+use commands::{files, search, settings};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -18,6 +18,7 @@ pub fn run() {
             files::delete_file,
             files::create_directory,
             files::rename_entry,
+            search::search_files,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
