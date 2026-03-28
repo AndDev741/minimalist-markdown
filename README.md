@@ -62,7 +62,20 @@ Opens the app in development mode with hot reload.
 npm run tauri build
 ```
 
-Produces a distributable binary in `src-tauri/target/release/bundle/`.
+### Run
+
+Run the binary directly:
+
+```bash
+./src-tauri/target/release/minimalist-markdown
+```
+
+Or install it system-wide so you can launch it from anywhere:
+
+```bash
+sudo cp src-tauri/target/release/minimalist-markdown /usr/local/bin/
+minimalist-markdown
+```
 
 ## First Launch
 
