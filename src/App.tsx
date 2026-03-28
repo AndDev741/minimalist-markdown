@@ -4,6 +4,7 @@ import { useFileStore } from "./stores/fileStore";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { EDITOR_WIDTHS } from "./types";
 import { Sidebar } from "./components/Sidebar";
+import { Editor } from "./components/Editor";
 
 function App() {
   const { settings, loaded, load: loadSettings } = useSettingsStore();
@@ -50,7 +51,7 @@ function App() {
                 <span>{activeFilePath.split("/").pop()}</span>
                 {isDirty && <span className="w-2 h-2 rounded-full bg-[var(--accent)]" title="Unsaved changes" />}
               </div>
-              <p className="text-[var(--text-secondary)]">Editor placeholder</p>
+              <Editor />
             </div>
           ) : (
             <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
