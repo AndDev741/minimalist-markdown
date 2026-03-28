@@ -1,25 +1,91 @@
-import { useMemo, useEffect, useRef } from "react";
+import { useMemo, useEffect, useRef, useCallback } from "react";
 import MarkdownIt from "markdown-it";
+import hljs from "highlight.js";
 import mermaid from "mermaid";
 import { useSettingsStore } from "../../stores/settingsStore";
 
-const md = new MarkdownIt({
-  html: true,
-  linkify: true,
-  typographer: true,
-  breaks: false,
-});
+function createMarkdownRenderer(): MarkdownIt {
+  const renderer = new MarkdownIt({
+    html: true,
+    linkify: true,
+    typographer: true,
+    breaks: false,
+    highlight(str: string, lang: string): string {
+      // Skip mermaid — handled separately
+      if (lang === "mermaid") return "";
+
+      const escapedCode = (code: string) => renderer.utils.escapeHtml(code);
+      const encodedStr = encodeURIComponent(str);
+
+      if (lang && hljs.getLanguage(lang)) {
+        try {
+          const highlighted = hljs.highlight(str, { language: lang, ignoreIllegals: true }).value;
+          return `<div class="code-block-wrapper"><div class="code-block-header"><span class="code-lang">${escapedCode(lang)}</span><button class="code-copy-btn" data-code="${encodedStr}">Copy</button></div><pre class="code-block-pre"><code class="hljs">${highlighted}</code></pre></div>`;
+        } catch {
+          // fallback below
+        }
+      }
+
+      // No language or unrecognized
+      const escaped = escapedCode(str);
+      const langLabel = lang
+        ? `<span class="code-lang">${escapedCode(lang)}</span>`
+        : "";
+      return `<div class="code-block-wrapper"><div class="code-block-header">${langLabel}<button class="code-copy-btn" data-code="${encodedStr}">Copy</button></div><pre class="code-block-pre"><code>${escaped}</code></pre></div>`;
+    },
+  });
+
+  // Override fence to use our custom wrapper directly
+  const originalFence = renderer.renderer.rules.fence;
+  renderer.renderer.rules.fence = (tokens, idx, options, env, self) => {
+    const token = tokens[idx];
+    const info = token.info ? token.info.trim() : "";
+    const lang = info.split(/\s+/)[0];
+
+    if (renderer.options.highlight) {
+      const highlighted = renderer.options.highlight(token.content, lang, "");
+      if (highlighted && highlighted.startsWith('<div class="code-block-wrapper">')) {
+        return highlighted;
+      }
+    }
+
+    if (originalFence) {
+      return originalFence(tokens, idx, options, env, self);
+    }
+    return self.renderToken(tokens, idx, options);
+  };
+
+  return renderer;
+}
+
+const md = createMarkdownRenderer();
 
 interface Props {
   content: string;
-  onEdit: () => void;
+  onEdit?: () => void;
+  className?: string;
 }
 
-export function MarkdownPreview({ content, onEdit }: Props) {
+export function MarkdownPreview({ content, onEdit, className = "" }: Props) {
   const fontSize = useSettingsStore((s) => s.settings.font_size);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const html = useMemo(() => md.render(content), [content]);
+
+  // Handle copy button clicks
+  const handleClick = useCallback((e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.classList.contains("code-copy-btn")) {
+      e.stopPropagation();
+      const code = decodeURIComponent(target.dataset.code || "");
+      navigator.clipboard.writeText(code).then(() => {
+        target.textContent = "Copied!";
+        setTimeout(() => {
+          target.textContent = "Copy";
+        }, 1500);
+      });
+    }
+  }, []);
 
   // Render mermaid blocks after HTML is set
   useEffect(() => {
@@ -50,9 +116,10 @@ export function MarkdownPreview({ content, onEdit }: Props) {
   return (
     <div
       ref={containerRef}
-      className="markdown-preview"
+      className={`markdown-preview ${className}`}
       style={{ fontSize: `${fontSize}px` }}
       onDoubleClick={onEdit}
+      onClick={handleClick}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

@@ -5,7 +5,6 @@ import { useFileStore } from "./stores/fileStore";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useFileWatcher } from "./hooks/useFileWatcher";
 import { createDirectory } from "./lib/tauri";
-import { EDITOR_WIDTHS } from "./types";
 import { Sidebar } from "./components/Sidebar";
 import { Editor } from "./components/Editor";
 import { SearchPanel } from "./components/Search";
@@ -83,8 +82,6 @@ function App() {
     );
   }
 
-  const editorMaxWidth = EDITOR_WIDTHS[settings.editor_width] || EDITOR_WIDTHS.medium;
-
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
       {sidebarVisible && (
@@ -99,8 +96,8 @@ function App() {
       <main className="flex-1 flex flex-col overflow-hidden">
         <div className="flex-1 overflow-auto">
           {activeFilePath ? (
-            <div className="mx-auto py-8 px-12" style={{ maxWidth: editorMaxWidth }}>
-              <div className="text-xs text-[var(--text-muted)] mb-4 flex items-center gap-2">
+            <div className="h-full flex flex-col py-6 px-8">
+              <div className="text-xs text-[var(--text-muted)] mb-2 flex items-center gap-2 shrink-0">
                 <span>{activeFilePath.split("/").pop()}</span>
                 {isDirty && <span className="w-2 h-2 rounded-full bg-[var(--accent)]" title="Unsaved changes" />}
               </div>

@@ -144,6 +144,7 @@ body {
   margin: 0.3em 0;
 }
 
+/* Inline code */
 .markdown-preview code {
   font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
   font-size: 0.88em;
@@ -153,23 +154,164 @@ body {
   color: var(--accent);
 }
 
-.markdown-preview pre {
-  margin: 0.8em 0;
-  padding: 16px 20px;
-  background: var(--code-bg);
-  border: 1px solid var(--border-color);
+/* Code block wrapper */
+.markdown-preview .code-block-wrapper {
+  margin: 1em 0;
   border-radius: 8px;
-  overflow-x: auto;
-  line-height: 1.5;
+  border: 1px solid var(--border-color);
+  background: var(--code-bg);
+  overflow: hidden;
 }
 
-.markdown-preview pre code {
+.markdown-preview .code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dark .markdown-preview .code-block-header {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:root .markdown-preview .code-block-header {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.markdown-preview .code-lang {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.72em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.markdown-preview .code-copy-btn {
+  font-size: 0.72em;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 2px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.markdown-preview .code-copy-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+  background: var(--bg-hover);
+}
+
+.markdown-preview .code-block-pre {
+  margin: 0;
+  padding: 14px 18px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.markdown-preview .code-block-pre code {
   background: none;
   padding: 0;
   border-radius: 0;
   color: var(--text-primary);
-  font-size: 0.9em;
+  font-size: 0.88em;
 }
+
+/* Fallback for plain pre/code (not wrapped) */
+.markdown-preview pre:not(.code-block-pre) {
+  margin: 0.8em 0;
+  padding: 14px 18px;
+  background: var(--code-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.markdown-preview pre:not(.code-block-pre) code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: var(--text-primary);
+  font-size: 0.88em;
+}
+
+/* highlight.js token colors — dark mode */
+.dark .markdown-preview .hljs-keyword,
+.dark .markdown-preview .hljs-selector-tag,
+.dark .markdown-preview .hljs-built_in { color: #c678dd; }
+
+.dark .markdown-preview .hljs-string,
+.dark .markdown-preview .hljs-attr { color: #98c379; }
+
+.dark .markdown-preview .hljs-number,
+.dark .markdown-preview .hljs-literal { color: #d19a66; }
+
+.dark .markdown-preview .hljs-comment,
+.dark .markdown-preview .hljs-doctag { color: #5c6370; font-style: italic; }
+
+.dark .markdown-preview .hljs-function,
+.dark .markdown-preview .hljs-title { color: #61afef; }
+
+.dark .markdown-preview .hljs-type,
+.dark .markdown-preview .hljs-class .hljs-title { color: #e5c07b; }
+
+.dark .markdown-preview .hljs-variable,
+.dark .markdown-preview .hljs-template-variable { color: #e06c75; }
+
+.dark .markdown-preview .hljs-meta { color: #56b6c2; }
+
+.dark .markdown-preview .hljs-tag { color: #e06c75; }
+
+.dark .markdown-preview .hljs-name { color: #e06c75; }
+
+.dark .markdown-preview .hljs-attribute { color: #d19a66; }
+
+.dark .markdown-preview .hljs-symbol,
+.dark .markdown-preview .hljs-bullet { color: #61afef; }
+
+.dark .markdown-preview .hljs-params { color: #abb2bf; }
+
+/* highlight.js token colors — light mode */
+:root .markdown-preview .hljs-keyword,
+:root .markdown-preview .hljs-selector-tag,
+:root .markdown-preview .hljs-built_in { color: #a626a4; }
+
+:root .markdown-preview .hljs-string,
+:root .markdown-preview .hljs-attr { color: #50a14f; }
+
+:root .markdown-preview .hljs-number,
+:root .markdown-preview .hljs-literal { color: #986801; }
+
+:root .markdown-preview .hljs-comment,
+:root .markdown-preview .hljs-doctag { color: #a0a1a7; font-style: italic; }
+
+:root .markdown-preview .hljs-function,
+:root .markdown-preview .hljs-title { color: #4078f2; }
+
+:root .markdown-preview .hljs-type,
+:root .markdown-preview .hljs-class .hljs-title { color: #c18401; }
+
+:root .markdown-preview .hljs-variable,
+:root .markdown-preview .hljs-template-variable { color: #e45649; }
+
+:root .markdown-preview .hljs-meta { color: #0184bc; }
+
+:root .markdown-preview .hljs-tag { color: #e45649; }
+
+:root .markdown-preview .hljs-name { color: #e45649; }
+
+:root .markdown-preview .hljs-attribute { color: #986801; }
+
+:root .markdown-preview .hljs-symbol,
+:root .markdown-preview .hljs-bullet { color: #4078f2; }
+
+:root .markdown-preview .hljs-params { color: #383a42; }
 
 .markdown-preview hr {
   border: none;

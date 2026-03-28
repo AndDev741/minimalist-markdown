@@ -7,6 +7,7 @@ import { EditorView } from "@codemirror/view";
 import { Eye, Pencil } from "lucide-react";
 import { useFileStore } from "../../stores/fileStore";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { EDITOR_WIDTHS } from "../../types";
 import { useAutoSave } from "./useAutoSave";
 import { mermaidPlugin, updateMermaidTheme } from "./MermaidWidget";
 import { MarkdownPreview } from "./MarkdownPreview";
@@ -17,6 +18,7 @@ export function Editor() {
   const setContent = useFileStore((s) => s.setContent);
   const fontSize = useSettingsStore((s) => s.settings.font_size);
   const theme = useSettingsStore((s) => s.settings.theme);
+  const editorWidth = useSettingsStore((s) => s.settings.editor_width);
   const [mode, setMode] = useState<"preview" | "edit">("preview");
 
   useAutoSave();
@@ -48,8 +50,8 @@ export function Editor() {
           },
           ".cm-content": {
             fontFamily:
-              "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
-            lineHeight: "1.8",
+              "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
+            lineHeight: "1.6",
             padding: "8px 0",
             caretColor: "var(--accent)",
           },
@@ -88,19 +90,9 @@ export function Editor() {
             color: "var(--text-secondary)",
             borderRadius: "4px",
           },
-          // Markdown token styling
           ".tok-heading": {
             fontWeight: "700",
             color: "var(--text-primary)",
-          },
-          ".tok-heading.tok-heading1": {
-            fontSize: "1.8em",
-          },
-          ".tok-heading.tok-heading2": {
-            fontSize: "1.5em",
-          },
-          ".tok-heading.tok-heading3": {
-            fontSize: "1.25em",
           },
           ".tok-strong": {
             fontWeight: "700",
@@ -110,18 +102,10 @@ export function Editor() {
           },
           ".tok-link": {
             color: "var(--accent)",
-            textDecoration: "underline",
           },
           ".tok-meta": {
             color: "var(--text-muted)",
-            opacity: "0.6",
-          },
-          ".tok-monospace": {
-            fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-            backgroundColor: "var(--code-bg)",
-            borderRadius: "3px",
-            padding: "1px 4px",
-            fontSize: "0.9em",
+            opacity: "0.5",
           },
         },
         { dark: theme === "dark" }
@@ -144,9 +128,9 @@ export function Editor() {
   );
 
   return (
-    <div>
+    <div className="h-full flex flex-col">
       {/* Mode toggle */}
-      <div className="flex items-center gap-1 mb-4">
+      <div className="flex items-center gap-1 mb-3 shrink-0">
         <button
           onClick={() => setMode("preview")}
           className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs transition-colors ${
@@ -171,32 +155,52 @@ export function Editor() {
         </button>
       </div>
 
+      {/* Content area */}
       {mode === "preview" ? (
-        <MarkdownPreview
-          content={activeFileContent}
-          onEdit={() => setMode("edit")}
-        />
+        <div className="mx-auto" style={{ maxWidth: EDITOR_WIDTHS[editorWidth] || EDITOR_WIDTHS.medium }}>
+          <MarkdownPreview
+            content={activeFileContent}
+            onEdit={() => setMode("edit")}
+          />
+        </div>
       ) : (
-        <CodeMirror
-          value={activeFileContent}
-          onChange={onChange}
-          extensions={extensions}
-          theme={theme === "dark" ? "dark" : "light"}
-          basicSetup={{
-            lineNumbers: false,
-            foldGutter: false,
-            highlightActiveLineGutter: false,
-            highlightActiveLine: true,
-            bracketMatching: true,
-            closeBrackets: true,
-            autocompletion: false,
-            indentOnInput: true,
-            tabSize: 2,
-            searchKeymap: true,
-          }}
-          className="min-h-[80vh]"
-          autoFocus
-        />
+        <div className="flex gap-0 flex-1 min-h-0">
+          {/* Editor pane */}
+          <div className="flex-1 overflow-auto border-r border-[var(--border-color)]">
+            <div className="p-4">
+              <CodeMirror
+                value={activeFileContent}
+                onChange={onChange}
+                extensions={extensions}
+                theme={theme === "dark" ? "dark" : "light"}
+                basicSetup={{
+                  lineNumbers: false,
+                  foldGutter: false,
+                  highlightActiveLineGutter: false,
+                  highlightActiveLine: true,
+                  bracketMatching: true,
+                  closeBrackets: true,
+                  autocompletion: false,
+                  indentOnInput: true,
+                  tabSize: 2,
+                  searchKeymap: true,
+                }}
+                className="min-h-[80vh]"
+                autoFocus
+              />
+            </div>
+          </div>
+
+          {/* Live preview pane */}
+          <div className="flex-1 overflow-auto">
+            <div className="p-6">
+              <MarkdownPreview
+                content={activeFileContent}
+                className="text-sm"
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
