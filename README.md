@@ -26,7 +26,9 @@ Read, write, and organize your markdown files without the clutter.
 
 ## Screenshots
 
-> *Coming soon*
+<img width="1918" height="1006" alt="image" src="https://github.com/user-attachments/assets/c78d8933-1429-4644-a542-afbdc7ba92ce" />
+<img width="1918" height="1006" alt="image" src="https://github.com/user-attachments/assets/8dbc8bae-d3ba-41aa-987d-1648413f6fb7" />
+
 
 ## Getting Started
 
